@@ -1,0 +1,29 @@
+# ─── Environnement virtuel Python ───────────────────────────────
+venv/
+env/
+.venv/
+
+# ─── Fichier de configuration sensible ──────────────────────────
+# TRÈS IMPORTANT : ne JAMAIS envoyer ce fichier sur Git
+.env
+
+# ─── Fichiers compilés Python ───────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# ─── Fichiers Django ────────────────────────────────────────────
+staticfiles/
+media/
+db.sqlite3
+
+# ─── Fichiers système ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.log
+
+# ─── Editeurs ───────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
