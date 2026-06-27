@@ -1,0 +1,264 @@
+// .anamnese-container {
+//   min-height: 100vh;
+//   background: #f0f4f8;
+//   padding: 1.5rem;
+// }
+
+// .page-header {
+//   display: flex;
+//   align-items: center;
+//   gap: 12px;
+//   margin-bottom: 1.5rem;
+
+//   h2 {
+//     font-size: 22px;
+//     font-weight: 500;
+//     margin: 0 0 2px;
+//     color: #1a1a2e;
+//   }
+
+//   p {
+//     font-size: 13px;
+//     color: #666;
+//     margin: 0;
+//   }
+// }
+
+// .form-card {
+//   max-width: 760px;
+//   margin: 0 auto;
+// }
+
+// .section-title {
+//   display: flex;
+//   align-items: center;
+//   gap: 8px;
+//   font-size: 16px;
+//   font-weight: 500;
+//   color: #1976d2;
+//   margin: 0 0 1rem;
+
+//   mat-icon {
+//     font-size: 20px;
+//     width: 20px;
+//     height: 20px;
+//   }
+// }
+
+// .form-hint {
+//   font-size: 13px;
+//   color: #666;
+//   margin: -0.5rem 0 1rem;
+// }
+
+// .field-row {
+//   display: grid;
+//   grid-template-columns: 1fr 1fr;
+//   gap: 12px;
+//   margin-bottom: 8px;
+
+//   mat-form-field { width: 100%; }
+
+//   @media (max-width: 600px) {
+//     grid-template-columns: 1fr;
+//   }
+// }
+
+// .full-width {
+//   width: 100%;
+//   margin-bottom: 8px;
+// }
+
+// .check-grid {
+//   display: grid;
+//   grid-template-columns: 1fr 1fr;
+//   gap: 12px 24px;
+//   margin-bottom: 1.5rem;
+
+//   @media (max-width: 600px) {
+//     grid-template-columns: 1fr;
+//   }
+// }
+
+// .check-row {
+//   display: flex;
+//   gap: 2rem;
+//   margin-bottom: 0.5rem;
+// }
+
+// .step-actions {
+//   display: flex;
+//   justify-content: flex-end;
+//   gap: 12px;
+//   margin-top: 1.5rem;
+//   padding-top: 1rem;
+//   border-top: 0.5px solid #e0e0e0;
+// }
+
+
+.anamnese-container {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.page-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 2px;
+  }
+
+  p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+}
+
+.anamnese-main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+// ─── Stepper personnalisé ──────────────────────────────────────
+.stepper-wrapper {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  padding: 2rem;
+}
+
+// ─── Sections ─────────────────────────────────────────────────
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--primary-soft);
+
+  .section-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--primary-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    mat-icon {
+      color: var(--primary);
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .section-info {
+    h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 2px;
+    }
+
+    p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+  }
+}
+
+// ─── Grilles ──────────────────────────────────────────────────
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 8px;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.check-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.check-item-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: var(--primary-light);
+    background: var(--primary-soft);
+  }
+
+  mat-checkbox {
+    pointer-events: none;
+  }
+
+  span {
+    font-size: 14px;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+}
+
+.check-row {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+// ─── Boutons navigation ────────────────────────────────────────
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.btn-submit {
+  height: 48px !important;
+  padding: 0 32px !important;
+  font-size: 15px !important;
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}

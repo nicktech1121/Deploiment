@@ -1,0 +1,949 @@
+<div class="dossier-container">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <button mat-icon-button (click)="retourDashboard()"
+            style="color: var(--text-secondary)">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="topbar-title">
+      <h2>Dossier médical</h2>
+      @if (patient.numero_patient) {
+        <code>{{ patient.numero_patient }}</code>
+      }
+    </div>
+    <button mat-raised-button color="primary"
+            class="btn-consultation"
+            (click)="nouvelleConsultation()">
+      <mat-icon>add</mat-icon>
+      Nouvelle consultation
+    </button>
+  </header>
+
+  <!-- Chargement -->
+  @if (chargement) {
+    <div style="display:flex;justify-content:center;
+                align-items:center;height:300px;
+                flex-direction:column;gap:1rem">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p style="color:var(--text-secondary)">
+        Chargement du dossier...
+      </p>
+    </div>
+  }
+
+  @if (!chargement) {
+    <div class="dossier-main">
+
+      <!-- Bandeau patient gradient -->
+      <div class="patient-banner">
+        <div class="banner-content">
+
+          <div class="patient-identite">
+            <div class="avatar-banner">{{ getInitiales() }}</div>
+            <div>
+              <h3>{{ patient.prenom }} {{ patient.nom }}</h3>
+              <p>
+                Né(e) le
+                {{ patient.date_naissance | date:'dd/MM/yyyy' }}
+              </p>
+              <p>
+                Groupe sanguin :
+                <strong>{{ patient.groupe_sanguin }}</strong>
+                &nbsp;·&nbsp;
+                {{ patient.telephone }}
+              </p>
+            </div>
+          </div>
+
+          <div class="alertes">
+
+            @if (getAllergies().length > 0) {
+              <div class="alerte-groupe">
+                <span class="alerte-label">
+                  <mat-icon>warning_amber</mat-icon>
+                  Allergies
+                </span>
+                <div class="chips-row">
+                  @for (a of getAllergies(); track a) {
+                    <span class="chip-alerte danger">{{ a }}</span>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (getMaladiesActives().length > 0) {
+              <div class="alerte-groupe">
+                <span class="alerte-label">
+                  <mat-icon>medical_information</mat-icon>
+                  Chroniques
+                </span>
+                <div class="chips-row">
+                  @for (m of getMaladiesActives(); track m) {
+                    <span class="chip-alerte info">{{ m }}</span>
+                  }
+                </div>
+              </div>
+            }
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Formulaire nouvelle consultation -->
+      @if (afficherFormulaireConsultation) {
+        <div class="section-card">
+          <div class="section-card-title">
+            <div class="title-icon">
+              <mat-icon>edit_note</mat-icon>
+            </div>
+            Nouvelle consultation
+            <button mat-icon-button
+                    (click)="annulerConsultation()"
+                    style="margin-left:auto;
+                           color:var(--text-secondary)">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+
+          <form [formGroup]="formulaireConsultation">
+
+            <div style="display:grid;
+                        grid-template-columns:1fr 1fr;
+                        gap:16px;margin-bottom:12px">
+              <mat-form-field appearance="outline">
+                <mat-label>Date et heure</mat-label>
+                <input matInput type="datetime-local"
+                       formControlName="date_consultation">
+                <mat-error>Obligatoire</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Motif de consultation</mat-label>
+                <input matInput formControlName="motif"
+                       placeholder="Ex: Douleurs abdominales">
+                <mat-error>Obligatoire</mat-error>
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline"
+                            style="width:100%;margin-bottom:12px">
+              <mat-label>Notes cliniques</mat-label>
+              <textarea matInput
+                        formControlName="notes_cliniques"
+                        rows="3"
+                        placeholder="Observations, examen clinique...">
+              </textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline"
+                            style="width:100%;margin-bottom:12px">
+              <mat-label>Diagnostic</mat-label>
+              <textarea matInput
+                        formControlName="diagnostic"
+                        rows="2"
+                        placeholder="Diagnostic posé...">
+              </textarea>
+            </mat-form-field>
+
+            <!-- Statut du patient -->
+            <mat-form-field appearance="outline"
+                            style="width:100%;margin-bottom:16px">
+              <mat-label>Statut du patient après consultation</mat-label>
+              <mat-select formControlName="statut">
+                <mat-option value="stable">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <mat-icon style="color:var(--success);
+                                     font-size:18px;
+                                     width:18px;height:18px">
+                      check_circle
+                    </mat-icon>
+                    Stable
+                  </div>
+                </mat-option>
+                <mat-option value="critique">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <mat-icon style="color:var(--danger);
+                                     font-size:18px;
+                                     width:18px;height:18px">
+                      priority_high
+                    </mat-icon>
+                    Critique
+                  </div>
+                </mat-option>
+                <mat-option value="soins_palliatifs">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <mat-icon style="color:var(--warning);
+                                     font-size:18px;
+                                     width:18px;height:18px">
+                      favorite
+                    </mat-icon>
+                    Soins palliatifs
+                  </div>
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <div style="display:flex;justify-content:flex-end;gap:12px">
+              <button mat-button type="button"
+                      (click)="annulerConsultation()"
+                      style="color:var(--text-secondary)">
+                Annuler
+              </button>
+              <button mat-raised-button color="primary"
+                      type="button"
+                      (click)="soumettreConsultation()"
+                      [disabled]="formulaireConsultation.invalid">
+                <mat-icon>save</mat-icon>
+                Enregistrer la consultation
+              </button>
+            </div>
+
+          </form>
+        </div>
+      }
+
+      <!-- Onglets -->
+      <mat-tab-group>
+
+        <!-- ONGLET 1 — Anamnèse -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>assignment_ind</mat-icon>&nbsp;Anamnèse
+          </ng-template>
+
+          <div class="tab-content">
+
+            @if (patient.anamnese) {
+
+              <!-- Maladies chroniques -->
+              <div class="section-card">
+                <div class="section-card-title">
+                  <div class="title-icon">
+                    <mat-icon>medical_information</mat-icon>
+                  </div>
+                  Maladies chroniques
+                </div>
+                <div class="check-display-grid">
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.diabete">
+                    <mat-icon>
+                      {{ patient.anamnese.diabete
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    Diabète
+                  </div>
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.hypertension">
+                    <mat-icon>
+                      {{ patient.anamnese.hypertension
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    Hypertension
+                  </div>
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.asthme">
+                    <mat-icon>
+                      {{ patient.anamnese.asthme
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    Asthme
+                  </div>
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.maladies_cardiaques">
+                    <mat-icon>
+                      {{ patient.anamnese.maladies_cardiaques
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    Cardiaques
+                  </div>
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.tuberculose">
+                    <mat-icon>
+                      {{ patient.anamnese.tuberculose
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    Tuberculose
+                  </div>
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.vih_sida">
+                    <mat-icon>
+                      {{ patient.anamnese.vih_sida
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    VIH / SIDA
+                  </div>
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.drepanocytose">
+                    <mat-icon>
+                      {{ patient.anamnese.drepanocytose
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    Drépanocytose
+                  </div>
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.epilepsie">
+                    <mat-icon>
+                      {{ patient.anamnese.epilepsie
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    Épilepsie
+                  </div>
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.cancer">
+                    <mat-icon>
+                      {{ patient.anamnese.cancer
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    Cancer
+                  </div>
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.insuffisance_renale">
+                    <mat-icon>
+                      {{ patient.anamnese.insuffisance_renale
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    Insuf. rénale
+                  </div>
+                </div>
+              </div>
+
+              <!-- Antécédents familiaux -->
+              <div class="section-card">
+                <div class="section-card-title">
+                  <div class="title-icon">
+                    <mat-icon>family_restroom</mat-icon>
+                  </div>
+                  Antécédents familiaux
+                </div>
+                <div class="check-display-grid">
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.diabete_familial">
+                    <mat-icon>
+                      {{ patient.anamnese.diabete_familial
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    Diabète (parent)
+                  </div>
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.cancer_familial">
+                    <mat-icon>
+                      {{ patient.anamnese.cancer_familial
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    Cancer (parent)
+                  </div>
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.hypertension_familiale">
+                    <mat-icon>
+                      {{ patient.anamnese.hypertension_familiale
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    Hypertension (parent)
+                  </div>
+                  <div class="check-display-item"
+                       [class.actif]="patient.anamnese.maladies_cardiaques_familiales">
+                    <mat-icon>
+                      {{ patient.anamnese.maladies_cardiaques_familiales
+                        ? 'check_circle'
+                        : 'radio_button_unchecked' }}
+                    </mat-icon>
+                    Cardiaques (parent)
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mode de vie -->
+              <div class="section-card">
+                <div class="section-card-title">
+                  <div class="title-icon">
+                    <mat-icon>self_improvement</mat-icon>
+                  </div>
+                  Mode de vie
+                </div>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <span class="info-label">Tabac</span>
+                    <span class="badge"
+                          [ngClass]="patient.anamnese.fumeur
+                            ? 'badge-danger'
+                            : 'badge-success'">
+                      {{ patient.anamnese.fumeur
+                        ? 'Fumeur' : 'Non fumeur' }}
+                    </span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Alcool</span>
+                    <span class="badge"
+                          [ngClass]="patient.anamnese.alcool
+                            ? 'badge-danger'
+                            : 'badge-success'">
+                      {{ patient.anamnese.alcool ? 'Oui' : 'Non' }}
+                    </span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Activité physique</span>
+                    <span class="badge badge-primary">
+                      {{ getActiviteLabel() }}
+                    </span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Profession</span>
+                    <span class="info-value">
+                      {{ patient.anamnese.profession
+                        || 'Non renseigné' }}
+                    </span>
+                  </div>
+                </div>
+
+                @if (patient.anamnese.notes_complementaires) {
+                  <div class="notes-box">
+                    <strong>Notes complémentaires</strong>
+                    <p>{{ patient.anamnese.notes_complementaires }}</p>
+                  </div>
+                }
+              </div>
+
+            } @else {
+              <div class="section-card"
+                   style="text-align:center;padding:3rem">
+                <mat-icon style="font-size:56px;width:56px;
+                                 height:56px;color:var(--text-muted)">
+                  assignment_ind
+                </mat-icon>
+                <p style="color:var(--text-secondary);margin-top:1rem">
+                  Aucune anamnèse renseignée pour ce patient.
+                </p>
+              </div>
+            }
+
+          </div>
+        </mat-tab>
+
+        <!-- ONGLET 2 — Consultations -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>event_note</mat-icon>&nbsp;
+            Consultations ({{ consultations.length }})
+          </ng-template>
+
+          <div class="tab-content">
+
+            <!-- Détail consultation sélectionnée -->
+            @if (consultationSelectionnee) {
+              <div class="section-card detail-consultation">
+                <div class="section-card-title">
+                  <div class="title-icon">
+                    <mat-icon>visibility</mat-icon>
+                  </div>
+                  Détail de la consultation
+                  <button mat-icon-button
+                          (click)="fermerDetail()"
+                          style="margin-left:auto;
+                                 color:var(--text-secondary)">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+
+                <div class="info-grid" style="margin-bottom:1.25rem">
+                  <div class="info-item">
+                    <span class="info-label">Date</span>
+                    <span class="info-value">
+                      {{ consultationSelectionnee.date_consultation
+                        | date:'dd/MM/yyyy HH:mm' }}
+                    </span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Médecin</span>
+                    <span class="info-value">
+                      {{ consultationSelectionnee.medecin_nom }}
+                    </span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Etablissement</span>
+                    <span class="info-value">
+                      {{ consultationSelectionnee.etablissement_nom }}
+                    </span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Statut</span>
+                    <span class="badge"
+                          [ngClass]="{
+                            'badge-success':
+                              consultationSelectionnee.statut === 'stable',
+                            'badge-danger':
+                              consultationSelectionnee.statut === 'critique',
+                            'badge-warning':
+                              consultationSelectionnee.statut === 'soins_palliatifs'
+                          }">
+                      {{ getStatutLabel(consultationSelectionnee.statut) }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="notes-box" style="margin-bottom:1rem">
+                  <strong>Motif</strong>
+                  <p>{{ consultationSelectionnee.motif }}</p>
+                </div>
+
+                @if (consultationSelectionnee.notes_cliniques) {
+                  <div class="notes-box" style="margin-bottom:1rem">
+                    <strong>Notes cliniques</strong>
+                    <p>{{ consultationSelectionnee.notes_cliniques }}</p>
+                  </div>
+                }
+
+                @if (consultationSelectionnee.diagnostic) {
+                  <div class="notes-box">
+                    <strong>Diagnostic</strong>
+                    <p>{{ consultationSelectionnee.diagnostic }}</p>
+                  </div>
+                }
+
+                <!-- Prescriptions existantes -->
+@if (consultationSelectionnee.prescriptions?.length > 0) {
+  <div style="margin-top:1rem">
+    <div style="font-size:12px;font-weight:600;
+                color:var(--text-muted);
+                text-transform:uppercase;
+                letter-spacing:0.05em;
+                margin-bottom:10px">
+      Prescriptions ({{ consultationSelectionnee.prescriptions.length }})
+    </div>
+    @for (p of consultationSelectionnee.prescriptions; track p.id) {
+      <div class="prescription-item">
+        <div class="prescription-header">
+          <mat-icon style="color:var(--primary);font-size:18px;
+                           width:18px;height:18px">
+            medication
+          </mat-icon>
+          <strong>{{ p.medicament }}</strong>
+          <span class="badge badge-primary"
+                style="font-size:11px;margin-left:auto">
+            {{ p.duree_jours }} jours
+          </span>
+        </div>
+        <div class="prescription-detail">
+          <span class="info-label">Posologie</span>
+          <span>{{ p.posologie }}</span>
+        </div>
+        @if (p.instructions) {
+          <div class="prescription-detail">
+            <span class="info-label">Instructions</span>
+            <span>{{ p.instructions }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+}
+
+<!-- Bouton ajouter prescription -->
+<div style="margin-top:1rem;display:flex;justify-content:flex-end">
+  <button mat-stroked-button color="primary"
+          (click)="ajouterPrescription(consultationSelectionnee)">
+    <mat-icon>add</mat-icon>
+    Ajouter une prescription
+  </button>
+</div>
+
+<!-- Formulaire prescription -->
+@if (afficherFormulairePrescription &&
+     consultationPourPrescription?.id === consultationSelectionnee?.id) {
+  <div class="formulaire-prescription">
+    <div style="font-size:14px;font-weight:600;
+                color:var(--text-primary);
+                margin-bottom:1rem;
+                display:flex;align-items:center;gap:8px">
+      <mat-icon style="color:var(--primary)">medication</mat-icon>
+      Nouvelle prescription
+    </div>
+
+    <form [formGroup]="formulairePrescription">
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;
+                  gap:12px;margin-bottom:12px">
+        <mat-form-field appearance="outline">
+          <mat-label>Médicament</mat-label>
+          <input matInput formControlName="medicament"
+                 placeholder="Ex: Paracétamol 500mg">
+          <mat-error>Obligatoire</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Durée (jours)</mat-label>
+          <input matInput type="number"
+                 formControlName="duree_jours"
+                 min="1">
+          <mat-error>Obligatoire</mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline"
+                      style="width:100%;margin-bottom:12px">
+        <mat-label>Posologie</mat-label>
+        <input matInput formControlName="posologie"
+               placeholder="Ex: 1 comprimé 3 fois par jour">
+        <mat-error>Obligatoire</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline"
+                      style="width:100%;margin-bottom:12px">
+        <mat-label>Instructions complémentaires</mat-label>
+        <textarea matInput formControlName="instructions"
+                  rows="2"
+                  placeholder="Ex: À prendre pendant les repas">
+        </textarea>
+      </mat-form-field>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px">
+        <button mat-button type="button"
+                (click)="annulerPrescription()"
+                style="color:var(--text-secondary)">
+          Annuler
+        </button>
+        <button mat-raised-button color="primary"
+                type="button"
+                (click)="soumettrePrescription()"
+                [disabled]="formulairePrescription.invalid">
+          <mat-icon>save</mat-icon>
+          Enregistrer la prescription
+        </button>
+      </div>
+
+    </form>
+  </div>
+}
+              </div>
+            }
+
+
+
+            <!-- Liste des consultations -->
+            <div class="section-card">
+              <div class="section-card-title">
+                <div class="title-icon">
+                  <mat-icon>event_note</mat-icon>
+                </div>
+                Historique des consultations
+              </div>
+
+              @if (consultations.length === 0) {
+                <div style="text-align:center;padding:2rem">
+                  <mat-icon style="font-size:48px;width:48px;
+                                   height:48px;
+                                   color:var(--text-muted)">
+                    event_note
+                  </mat-icon>
+                  <p style="color:var(--text-secondary);
+                             margin-top:1rem">
+                    Aucune consultation enregistrée.
+                  </p>
+                  <button mat-raised-button color="primary"
+                          (click)="nouvelleConsultation()">
+                    <mat-icon>add</mat-icon>
+                    Ajouter une consultation
+                  </button>
+                </div>
+              } @else {
+                <table mat-table [dataSource]="consultations"
+                       class="full-width">
+
+                  <ng-container matColumnDef="date">
+                    <th mat-header-cell *matHeaderCellDef>Date</th>
+                    <td mat-cell *matCellDef="let c">
+                      {{ c.date_consultation
+                        | date:'dd/MM/yyyy' }}
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="medecin">
+                    <th mat-header-cell *matHeaderCellDef>
+                      Médecin
+                    </th>
+                    <td mat-cell *matCellDef="let c">
+                      {{ c.medecin_nom }}
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="motif">
+                    <th mat-header-cell *matHeaderCellDef>Motif</th>
+                    <td mat-cell *matCellDef="let c">
+                      {{ c.motif }}
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="statut">
+                    <th mat-header-cell *matHeaderCellDef>Statut</th>
+                    <td mat-cell *matCellDef="let c">
+                      <span class="badge"
+                            [ngClass]="{
+                              'badge-success':
+                                c.statut === 'stable',
+                              'badge-danger':
+                                c.statut === 'critique',
+                              'badge-warning':
+                                c.statut === 'soins_palliatifs'
+                            }">
+                        {{ getStatutLabel(c.statut) }}
+                      </span>
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef></th>
+                    <td mat-cell *matCellDef="let c">
+                      <button mat-icon-button
+                              style="color:var(--primary)"
+                              matTooltip="Voir détails"
+                              (click)="voirDetailConsultation(c)">
+                        <mat-icon>visibility</mat-icon>
+                      </button>
+                    </td>
+                  </ng-container>
+
+                  <tr mat-header-row
+                      *matHeaderRowDef="colonnesConsultations">
+                  </tr>
+                  <tr mat-row
+                      *matRowDef="let row;
+                        columns: colonnesConsultations;">
+                  </tr>
+
+                </table>
+              }
+            </div>
+
+          </div>
+        </mat-tab>
+         <!-- nouveau truc -->
+
+         <!-- ONGLET 3 — Documents -->
+<mat-tab>
+  <ng-template mat-tab-label>
+    <mat-icon>folder</mat-icon>&nbsp;
+    Documents ({{ documents.length }})
+  </ng-template>
+
+  <div class="tab-content">
+
+    <!-- Bouton ajouter -->
+    <div style="display:flex;justify-content:flex-end;
+                margin-bottom:1rem">
+      <button mat-raised-button color="primary"
+              (click)="afficherFormulaireDoc = true">
+        <mat-icon>upload_file</mat-icon>
+        Ajouter un document
+      </button>
+    </div>
+
+    <!-- Formulaire upload -->
+    @if (afficherFormulaireDoc) {
+      <div class="section-card" style="margin-bottom:1rem">
+        <div class="section-card-title">
+          <div class="title-icon">
+            <mat-icon>upload_file</mat-icon>
+          </div>
+          Nouveau document
+          <button mat-icon-button
+                  (click)="afficherFormulaireDoc = false"
+                  style="margin-left:auto;
+                         color:var(--text-secondary)">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <div style="display:grid;
+                    grid-template-columns:1fr 1fr;
+                    gap:12px;margin-bottom:12px">
+
+          <mat-form-field appearance="outline">
+            <mat-label>Type de document</mat-label>
+            <mat-select [(ngModel)]="typeDocument">
+              @for (t of typesDocument; track t.value) {
+                <mat-option [value]="t.value">
+                  {{ t.label }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Titre du document</mat-label>
+            <input matInput [(ngModel)]="titreDocument"
+                   placeholder="Ex: Résultat analyse sang">
+          </mat-form-field>
+
+        </div>
+
+        <mat-form-field appearance="outline"
+                        style="width:100%;margin-bottom:12px">
+          <mat-label>Description (optionnel)</mat-label>
+          <textarea matInput [(ngModel)]="descriptionDocument"
+                    rows="2"
+                    placeholder="Informations complémentaires...">
+          </textarea>
+        </mat-form-field>
+
+        <!-- Zone de sélection du fichier -->
+        <div class="upload-zone"
+             [class.fichier-selectionne]="fichierSelectionne"
+             (click)="fileInput.click()">
+          @if (!fichierSelectionne) {
+            <mat-icon>cloud_upload</mat-icon>
+            <p>Cliquez pour choisir un fichier</p>
+            <small>PDF, JPG, PNG — Max 10 Mo</small>
+          } @else {
+            <mat-icon style="color:var(--success)">
+              check_circle
+            </mat-icon>
+            <p style="color:var(--success);font-weight:500">
+              {{ fichierSelectionne.name }}
+            </p>
+            <small>
+              {{ getTailleLabel(fichierSelectionne.size) }}
+            </small>
+          }
+          <input #fileInput type="file"
+                 accept=".pdf,.jpg,.jpeg,.png,.gif"
+                 style="display:none"
+                 (change)="onFichierSelectionne($event)">
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;
+                    gap:10px;margin-top:1rem">
+          <button mat-button
+                  (click)="afficherFormulaireDoc = false"
+                  style="color:var(--text-secondary)">
+            Annuler
+          </button>
+          <button mat-raised-button color="primary"
+                  (click)="uploaderDocument()"
+                  [disabled]="!fichierSelectionne ||
+                              !titreDocument ||
+                              uploadEnCours">
+            @if (uploadEnCours) {
+              <mat-spinner diameter="20"></mat-spinner>
+              <span>Upload en cours...</span>
+            } @else {
+              <mat-icon>upload</mat-icon>
+              <span>Enregistrer le document</span>
+            }
+          </button>
+        </div>
+
+      </div>
+    }
+
+    <!-- Liste des documents -->
+    <div class="section-card">
+      <div class="section-card-title">
+        <div class="title-icon">
+          <mat-icon>folder</mat-icon>
+        </div>
+        Documents médicaux
+      </div>
+
+      @if (chargementDocs) {
+        <div style="text-align:center;padding:2rem">
+          <mat-spinner diameter="32"
+                       style="margin:0 auto"></mat-spinner>
+        </div>
+      } @else if (documents.length === 0) {
+        <div style="text-align:center;padding:2rem">
+          <mat-icon style="font-size:48px;width:48px;
+                           height:48px;color:var(--text-muted)">
+            folder_open
+          </mat-icon>
+          <p style="color:var(--text-secondary);margin-top:1rem">
+            Aucun document ajouté pour ce patient.
+          </p>
+        </div>
+      } @else {
+        <div class="documents-liste">
+          @for (doc of documents; track doc.id) {
+            <div class="document-item">
+
+              <div class="document-icone"
+                   [class.icone-pdf]="doc.est_pdf"
+                   [class.icone-image]="doc.est_image">
+                <mat-icon>
+                  {{ doc.est_pdf ? 'picture_as_pdf'
+                    : doc.est_image ? 'image'
+                    : 'attach_file' }}
+                </mat-icon>
+              </div>
+
+              <div class="document-info">
+                <span class="document-titre">{{ doc.titre }}</span>
+                <span class="document-meta">
+                  <span class="badge badge-primary"
+                        style="font-size:11px">
+                    {{ getTypeLabel(doc.type_document) }}
+                  </span>
+                  &nbsp;·&nbsp;
+                  {{ getTailleLabel(doc.taille) }}
+                  &nbsp;·&nbsp;
+                  {{ doc.date_upload | date:'dd/MM/yyyy' }}
+                  &nbsp;·&nbsp;
+                  {{ doc.uploaded_by_nom }}
+                </span>
+                @if (doc.description) {
+                  <span class="document-desc">
+                    {{ doc.description }}
+                  </span>
+                }
+              </div>
+
+              <div class="document-actions">
+                <a [href]="doc.url_fichier"
+                   target="_blank"
+                   mat-icon-button
+                   style="color:var(--primary)"
+                   matTooltip="Ouvrir le document">
+                  <mat-icon>open_in_new</mat-icon>
+                </a>
+                <a [href]="doc.url_fichier"
+                   [download]="doc.titre"
+                   mat-icon-button
+                   style="color:var(--text-secondary)"
+                   matTooltip="Télécharger">
+                  <mat-icon>download</mat-icon>
+                </a>
+                <button mat-icon-button
+                        style="color:var(--danger)"
+                        matTooltip="Supprimer"
+                        (click)="supprimerDocument(doc.id)">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </div>
+
+            </div>
+          }
+        </div>
+      }
+
+    </div>
+
+  </div>
+</mat-tab>
+      </mat-tab-group>
+
+    </div>
+  }
+
+</div>

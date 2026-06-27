@@ -1,0 +1,81 @@
+<!-- <p>totp works!</p> -->
+
+<div class="totp-page">
+  <div class="totp-card">
+
+    <div class="totp-header">
+      <div class="logo-wrapper">
+        <mat-icon>phone_android</mat-icon>
+      </div>
+      <h1>Vérification en deux étapes</h1>
+      <p>
+        Ouvrez <strong>Google Authenticator</strong> sur votre
+        téléphone et entrez le code à 6 chiffres affiché.
+      </p>
+    </div>
+
+    <!-- Illustration -->
+    <div class="totp-illustration">
+      <div class="phone-mock">
+        <div class="phone-screen">
+          <div class="app-name">DMP-Hospi</div>
+          <div class="code-display">_ _ _  _ _ _</div>
+          <div class="timer-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="verifier()">
+
+      <mat-form-field appearance="outline" class="code-field">
+        <mat-label>Code à 6 chiffres</mat-label>
+        <input matInput
+               formControlName="code"
+               placeholder="000000"
+               maxlength="6"
+               inputmode="numeric"
+               autocomplete="one-time-code"
+               style="font-size:24px;
+                      letter-spacing:8px;
+                      text-align:center;
+                      font-weight:600">
+        <mat-error *ngIf="form.get('code')?.hasError('required')">
+          Code obligatoire
+        </mat-error>
+        <mat-error *ngIf="form.get('code')?.hasError('pattern')">
+          6 chiffres uniquement
+        </mat-error>
+      </mat-form-field>
+
+      @if (erreur) {
+        <div class="erreur-message">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ erreur }}</span>
+        </div>
+      }
+
+      <button mat-raised-button color="primary"
+              type="submit"
+              class="btn-verifier"
+              [disabled]="form.invalid || chargement">
+        @if (chargement) {
+          <mat-spinner diameter="20"></mat-spinner>
+          <span>Vérification...</span>
+        } @else {
+          <mat-icon>verified</mat-icon>
+          <span>Vérifier le code</span>
+        }
+      </button>
+
+    </form>
+
+    <div class="totp-footer">
+      <p>Code valable pendant <strong>30 secondes</strong></p>
+      <button mat-button (click)="seDeconnecter()"
+              style="color:var(--text-muted);font-size:12px">
+        Annuler et se déconnecter
+      </button>
+    </div>
+
+  </div>
+</div>

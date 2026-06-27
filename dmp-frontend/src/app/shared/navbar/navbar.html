@@ -1,0 +1,112 @@
+<header class="navbar">
+
+  <div class="navbar-left">
+
+    @if (afficherBoutonRetour) {
+      <button mat-icon-button (click)="retour()"
+              class="btn-retour"
+              matTooltip="Retour">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+    }
+
+    <div class="brand" (click)="allerVers('/medecin')"
+         style="cursor:pointer">
+      <div class="brand-icon">
+        <mat-icon>medical_services</mat-icon>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">DMP-Hospi</span>
+        @if (titre) {
+          <span class="brand-separator">›</span>
+          <span class="brand-page">{{ titre }}</span>
+        }
+      </div>
+    </div>
+
+  </div>
+
+  <nav class="navbar-nav">
+    <button mat-button class="nav-btn"
+            (click)="allerVers('/medecin')"
+            matTooltip="Tableau de bord">
+      <mat-icon>dashboard</mat-icon>
+      Dashboard
+    </button>
+
+    <button mat-button class="nav-btn"
+            (click)="allerVers('/medecin/patients')"
+            matTooltip="Liste des patients">
+      <mat-icon>people</mat-icon>
+      Patients
+    </button>
+
+    <button mat-button class="nav-btn"
+            (click)="allerVers('/medecin/partages')"
+            matTooltip="Mes demandes de partage">
+      <mat-icon>share</mat-icon>
+      Mes partages
+    </button>
+
+    <button mat-button class="nav-btn nav-btn-notif"
+            (click)="allerVers('/medecin/partages/recus')"
+            matTooltip="Demandes reçues">
+      <mat-icon>mark_email_unread</mat-icon>
+      Demandes reçues
+      @if (demandesEnAttente > 0) {
+        <span class="badge-notif">{{ demandesEnAttente }}</span>
+      }
+    </button>
+  </nav>
+
+  <div class="navbar-right">
+
+    <button mat-raised-button color="primary"
+            class="btn-nouveau"
+            (click)="allerVers('/medecin/nouveau-patient')">
+      <mat-icon>person_add</mat-icon>
+      Nouveau patient
+    </button>
+
+    <button mat-icon-button [matMenuTriggerFor]="menuProfil"
+            matTooltip="Mon profil">
+      <div class="avatar-btn">{{ getInitiales() }}</div>
+    </button>
+
+    <mat-menu #menuProfil="matMenu" xPosition="before">
+      <div class="menu-header">
+        <div class="avatar-menu">{{ getInitiales() }}</div>
+        <div>
+          <strong>
+            {{ utilisateur?.prenom }} {{ utilisateur?.nom }}
+          </strong>
+          <small>{{ getRoleLabel() }}</small>
+          <small>{{ utilisateur?.email }}</small>
+        </div>
+      </div>
+      <mat-divider></mat-divider>
+      <button mat-menu-item
+              (click)="allerVers('/medecin/partages')">
+        <mat-icon>share</mat-icon>
+        <span>Mes demandes de partage</span>
+      </button>
+      <button mat-menu-item
+              (click)="allerVers('/medecin/partages/recus')">
+        <mat-icon>mark_email_unread</mat-icon>
+        <span>
+          Demandes reçues
+          @if (demandesEnAttente > 0) {
+            <span class="badge-menu">{{ demandesEnAttente }}</span>
+          }
+        </span>
+      </button>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="seDeconnecter()">
+        <mat-icon>logout</mat-icon>
+        <span>Se déconnecter</span>
+      </button>
+    </mat-menu>
+
+  </div>
+
+</header>

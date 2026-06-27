@@ -1,0 +1,114 @@
+<div class="login-page">
+
+  <!-- Panneau gauche -->
+  <div class="login-left">
+    <div class="left-content">
+      <mat-icon class="left-icon">local_hospital</mat-icon>
+      <h2>DMP-Hospi</h2>
+      <p>
+        Plateforme sécurisée de gestion des dossiers
+        médicaux partagés pour votre consortium hospitalier.
+      </p>
+      <div class="features">
+        <div class="feature-item">
+          <mat-icon>verified_user</mat-icon>
+          <span>Authentification double facteur</span>
+        </div>
+        <div class="feature-item">
+          <mat-icon>lock</mat-icon>
+          <span>Données chiffrées AES-256</span>
+        </div>
+        <div class="feature-item">
+          <mat-icon>share</mat-icon>
+          <span>Partage inter-établissements sécurisé</span>
+        </div>
+        <div class="feature-item">
+          <mat-icon>history</mat-icon>
+          <span>Traçabilité complète des accès</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panneau droit -->
+  <div class="login-right">
+    <div class="login-card">
+
+      <div class="login-header">
+        <div class="logo-wrapper">
+          <mat-icon>medical_services</mat-icon>
+        </div>
+        <h1>Connexion</h1>
+        <p>Accédez à votre espace sécurisé</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="seConnecter()">
+
+        <div class="form-group">
+          <mat-form-field appearance="outline">
+            <mat-label>Adresse email</mat-label>
+            <input matInput type="email"
+                   formControlName="email"
+                   placeholder="exemple@hopital.cm"
+                   autocomplete="email">
+            <mat-icon matPrefix
+                      style="color:var(--text-muted);margin-right:8px">
+              email
+            </mat-icon>
+            <mat-error *ngIf="form.get('email')?.hasError('required')">
+              Email obligatoire
+            </mat-error>
+            <mat-error *ngIf="form.get('email')?.hasError('email')">
+              Format invalide
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-group">
+          <mat-form-field appearance="outline">
+            <mat-label>Mot de passe</mat-label>
+            <input matInput
+                   [type]="motDePasseVisible ? 'text' : 'password'"
+                   formControlName="motDePasse"
+                   autocomplete="current-password">
+            <mat-icon matPrefix
+                      style="color:var(--text-muted);margin-right:8px">
+              lock
+            </mat-icon>
+            <button mat-icon-button matSuffix type="button"
+                    (click)="toggleMotDePasse()">
+              <mat-icon style="color:var(--text-muted)">
+                {{ motDePasseVisible ? 'visibility_off' : 'visibility' }}
+              </mat-icon>
+            </button>
+            <mat-error *ngIf="form.get('motDePasse')?.hasError('required')">
+              Mot de passe obligatoire
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="erreur-message" *ngIf="erreur">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ erreur }}</span>
+        </div>
+
+        <button mat-raised-button color="primary"
+                type="submit"
+                class="btn-connexion"
+                [disabled]="form.invalid || chargement">
+          <mat-spinner diameter="20" *ngIf="chargement"></mat-spinner>
+          <mat-icon *ngIf="!chargement">login</mat-icon>
+          <span>{{ chargement ? 'Connexion...' : 'Se connecter' }}</span>
+        </button>
+
+      </form>
+
+      <div class="login-footer">
+        <mat-icon>shield</mat-icon>
+        <span>Connexion chiffrée TLS 1.3 — Données médicales protégées</span>
+      </div>
+
+    </div>
+  </div>
+
+</div>

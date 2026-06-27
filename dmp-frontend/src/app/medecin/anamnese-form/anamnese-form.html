@@ -1,0 +1,301 @@
+<div class="anamnese-container">
+
+  <!-- En-tête -->
+  <header class="page-header">
+    <button mat-icon-button (click)="annuler()"
+            style="color: var(--text-secondary)">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div>
+      <h2>Nouveau patient</h2>
+      <p>Création du dossier médical complet</p>
+    </div>
+  </header>
+
+  <div class="anamnese-main">
+    <div class="stepper-wrapper">
+
+      <mat-stepper orientation="horizontal" #stepper linear>
+
+        <!-- ═══ ÉTAPE 1 — Identité ═══════════════════════════════ -->
+        <mat-step [stepControl]="etape1" label="Identité">
+          <form [formGroup]="etape1">
+
+            <div class="section-header">
+              <div class="section-icon">
+                <mat-icon>person</mat-icon>
+              </div>
+              <div class="section-info">
+                <h3>Informations générales</h3>
+                <p>Identité et coordonnées du patient</p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Nom de famille</mat-label>
+                <input matInput formControlName="nom">
+                <mat-error>Obligatoire</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Prénom</mat-label>
+                <input matInput formControlName="prenom">
+                <mat-error>Obligatoire</mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="field-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Date de naissance</mat-label>
+                <input matInput type="date"
+                       formControlName="date_naissance">
+                <mat-error>Obligatoire</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Groupe sanguin</mat-label>
+                <mat-select formControlName="groupe_sanguin">
+                  <mat-option value="A+">A+</mat-option>
+                  <mat-option value="A-">A-</mat-option>
+                  <mat-option value="B+">B+</mat-option>
+                  <mat-option value="B-">B-</mat-option>
+                  <mat-option value="AB+">AB+</mat-option>
+                  <mat-option value="AB-">AB-</mat-option>
+                  <mat-option value="O+">O+</mat-option>
+                  <mat-option value="O-">O-</mat-option>
+                  <mat-option value="INCONNU">Inconnu</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="field-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Téléphone</mat-label>
+                <input matInput formControlName="telephone"
+                       placeholder="+237 6XX XXX XXX">
+                <mat-error>Obligatoire</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Adresse</mat-label>
+                <input matInput formControlName="adresse"
+                       placeholder="Ville, Quartier">
+              </mat-form-field>
+            </div>
+
+            <div class="step-actions">
+              <button mat-button type="button"
+                      (click)="annuler()"
+                      style="color: var(--text-secondary)">
+                Annuler
+              </button>
+              <button mat-raised-button color="primary"
+                      matStepperNext
+                      class="btn-submit"
+                      [disabled]="etape1.invalid">
+                Suivant <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+
+          </form>
+        </mat-step>
+
+        <!-- ═══ ÉTAPE 2 — Maladies ════════════════════════════════ -->
+        <mat-step [stepControl]="etape2" label="Maladies">
+          <form [formGroup]="etape2">
+
+            <div class="section-header">
+              <div class="section-icon">
+                <mat-icon>medical_information</mat-icon>
+              </div>
+              <div class="section-info">
+                <h3>Maladies chroniques</h3>
+                <p>Cochez toutes les maladies dont souffre le patient</p>
+              </div>
+            </div>
+
+            <div class="check-grid">
+              <label class="check-item-card"
+                     *ngFor="let maladie of [
+                       {key: 'diabete',             label: 'Diabète'},
+                       {key: 'hypertension',        label: 'Hypertension'},
+                       {key: 'asthme',              label: 'Asthme'},
+                       {key: 'maladies_cardiaques', label: 'Maladies cardiaques'},
+                       {key: 'tuberculose',         label: 'Tuberculose'},
+                       {key: 'vih_sida',            label: 'VIH / SIDA'},
+                       {key: 'drepanocytose',       label: 'Drépanocytose'},
+                       {key: 'epilepsie',           label: 'Épilepsie'},
+                       {key: 'cancer',              label: 'Cancer'},
+                       {key: 'insuffisance_renale', label: 'Insuffisance rénale'}
+                     ]">
+                <mat-checkbox [formControlName]="maladie.key">
+                </mat-checkbox>
+                <span>{{ maladie.label }}</span>
+              </label>
+            </div>
+
+            <mat-form-field appearance="outline" style="width:100%">
+              <mat-label>Autre maladie non listée</mat-label>
+              <input matInput formControlName="autre_maladie"
+                     placeholder="Précisez si nécessaire">
+            </mat-form-field>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious
+                      style="color: var(--text-secondary)">
+                <mat-icon>arrow_back</mat-icon> Précédent
+              </button>
+              <button mat-raised-button color="primary"
+                      matStepperNext class="btn-submit">
+                Suivant <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+
+          </form>
+        </mat-step>
+
+        <!-- ═══ ÉTAPE 3 — Antécédents ════════════════════════════ -->
+        <mat-step [stepControl]="etape3" label="Antécédents">
+          <form [formGroup]="etape3">
+
+            <div class="section-header">
+              <div class="section-icon">
+                <mat-icon>family_restroom</mat-icon>
+              </div>
+              <div class="section-info">
+                <h3>Antécédents familiaux</h3>
+                <p>Maladies présentes dans la famille du patient</p>
+              </div>
+            </div>
+
+            <div class="check-grid">
+              <label class="check-item-card">
+                <mat-checkbox formControlName="diabete_familial">
+                </mat-checkbox>
+                <span>Diabète (parent)</span>
+              </label>
+              <label class="check-item-card">
+                <mat-checkbox formControlName="cancer_familial">
+                </mat-checkbox>
+                <span>Cancer (parent)</span>
+              </label>
+              <label class="check-item-card">
+                <mat-checkbox formControlName="hypertension_familiale">
+                </mat-checkbox>
+                <span>Hypertension (parent)</span>
+              </label>
+              <label class="check-item-card">
+                <mat-checkbox
+                  formControlName="maladies_cardiaques_familiales">
+                </mat-checkbox>
+                <span>Maladies cardiaques (parent)</span>
+              </label>
+            </div>
+
+            <div class="section-header" style="margin-top: 1.5rem;">
+              <div class="section-icon">
+                <mat-icon>warning_amber</mat-icon>
+              </div>
+              <div class="section-info">
+                <h3>Allergies et intolérances</h3>
+                <p>Séparez les allergies par une virgule</p>
+              </div>
+            </div>
+
+            <mat-form-field appearance="outline" style="width:100%">
+              <mat-label>Allergies connues</mat-label>
+              <textarea matInput formControlName="allergies"
+                        rows="3"
+                        placeholder="Ex: Pénicilline, Aspirine, Lactose...">
+              </textarea>
+            </mat-form-field>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious
+                      style="color: var(--text-secondary)">
+                <mat-icon>arrow_back</mat-icon> Précédent
+              </button>
+              <button mat-raised-button color="primary"
+                      matStepperNext class="btn-submit">
+                Suivant <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+
+          </form>
+        </mat-step>
+
+        <!-- ═══ ÉTAPE 4 — Mode de vie ═════════════════════════════ -->
+        <mat-step [stepControl]="etape4" label="Mode de vie">
+          <form [formGroup]="etape4">
+
+            <div class="section-header">
+              <div class="section-icon">
+                <mat-icon>self_improvement</mat-icon>
+              </div>
+              <div class="section-info">
+                <h3>Mode de vie</h3>
+                <p>Habitudes et informations complémentaires</p>
+              </div>
+            </div>
+
+            <div class="check-row">
+              <label class="check-item-card"
+                     style="flex:1; min-width: 180px">
+                <mat-checkbox formControlName="fumeur"></mat-checkbox>
+                <span>Fumeur</span>
+              </label>
+              <label class="check-item-card"
+                     style="flex:1; min-width: 180px">
+                <mat-checkbox formControlName="alcool"></mat-checkbox>
+                <span>Consommation d'alcool</span>
+              </label>
+            </div>
+
+            <div class="field-row" style="margin-top: 8px;">
+              <mat-form-field appearance="outline">
+                <mat-label>Activité physique</mat-label>
+                <mat-select formControlName="activite_physique">
+                  <mat-option value="aucune">Aucune</mat-option>
+                  <mat-option value="moderee">Modérée</mat-option>
+                  <mat-option value="intense">Intense</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Profession</mat-label>
+                <input matInput formControlName="profession"
+                       placeholder="Ex: Enseignant...">
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" style="width:100%">
+              <mat-label>Notes complémentaires</mat-label>
+              <textarea matInput
+                        formControlName="notes_complementaires"
+                        rows="4"
+                        placeholder="Informations importantes...">
+              </textarea>
+            </mat-form-field>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious
+                      style="color: var(--text-secondary)">
+                <mat-icon>arrow_back</mat-icon> Précédent
+              </button>
+              <button mat-raised-button color="primary"
+                      class="btn-submit"
+                      (click)="soumettre()"
+                      [disabled]="chargement">
+                <mat-spinner diameter="20" *ngIf="chargement">
+                </mat-spinner>
+                <mat-icon *ngIf="!chargement">save</mat-icon>
+                <span>
+                  {{ chargement ? 'Création...' : 'Créer le dossier' }}
+                </span>
+              </button>
+            </div>
+
+          </form>
+        </mat-step>
+
+      </mat-stepper>
+    </div>
+  </div>
+</div>

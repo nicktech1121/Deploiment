@@ -1,0 +1,466 @@
+<div class="portail-container">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon">
+        <mat-icon>medical_services</mat-icon>
+      </div>
+      <span class="brand-name">DMP-Hospi</span>
+    </div>
+    <div class="topbar-right">
+      @if (patient) {
+        <span class="user-name">
+          {{ patient.prenom }} {{ patient.nom }}
+        </span>
+      }
+      <button mat-icon-button
+              (click)="seDeconnecter()"
+              matTooltip="Se déconnecter"
+              style="color: var(--text-secondary)">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  <main class="portail-main">
+
+    <!-- Chargement -->
+    @if (chargement) {
+      <div style="display:flex;justify-content:center;
+                  align-items:center;height:300px;
+                  flex-direction:column;gap:1rem">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p style="color:var(--text-secondary)">
+          Chargement de votre dossier...
+        </p>
+      </div>
+    }
+
+    <!-- Erreur -->
+    @if (!chargement && erreur) {
+      <div style="text-align:center;padding:3rem">
+        <mat-icon style="font-size:56px;width:56px;height:56px;
+                         color:var(--danger)">
+          error_outline
+        </mat-icon>
+        <h3 style="color:var(--text-primary);margin:1rem 0 8px">
+          Dossier introuvable
+        </h3>
+        <p style="color:var(--text-secondary)">{{ erreur }}</p>
+        <p style="font-size:13px;color:var(--text-muted)">
+          Contactez votre médecin pour lier votre compte
+          à votre dossier médical.
+        </p>
+      </div>
+    }
+
+    <!-- Contenu -->
+    @if (!chargement && patient && !erreur) {
+
+      <!-- Bannière patient -->
+      <div class="patient-banner">
+        <div class="banner-content">
+
+          <div class="patient-identite">
+            <div class="avatar-banner">{{ getInitiales() }}</div>
+            <div>
+              <h2>{{ patient.prenom }} {{ patient.nom }}</h2>
+              <p>
+                Né(e) le
+                {{ patient.date_naissance | date:'dd/MM/yyyy' }}
+              </p>
+              <p>
+                Groupe sanguin :
+                <strong>{{ patient.groupe_sanguin }}</strong>
+                &nbsp;·&nbsp;
+                N° {{ patient.numero_patient }}
+              </p>
+            </div>
+          </div>
+
+          <div class="alertes-rapides">
+
+            @if (getAllergies().length > 0) {
+              <div class="alerte-bloc danger">
+                <div class="alerte-titre">
+                  <mat-icon>warning_amber</mat-icon>
+                  Allergies connues
+                </div>
+                <div class="chips-row">
+                  @for (a of getAllergies(); track a) {
+                    <span class="chip-blanc">{{ a }}</span>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (getMaladiesActives().length > 0) {
+              <div class="alerte-bloc info">
+                <div class="alerte-titre">
+                  <mat-icon>medical_information</mat-icon>
+                  Maladies chroniques
+                </div>
+                <div class="chips-row">
+                  @for (m of getMaladiesActives(); track m) {
+                    <span class="chip-blanc">{{ m }}</span>
+                  }
+                </div>
+              </div>
+            }
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Onglets -->
+      <mat-tab-group>
+
+        <!-- ONGLET 1 — Mon dossier -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>folder_shared</mat-icon>&nbsp;Mon dossier
+          </ng-template>
+
+          <div class="tab-content">
+
+            <!-- Infos personnelles -->
+            <div class="section-card">
+              <div class="section-card-title">
+                <div class="title-icon">
+                  <mat-icon>person</mat-icon>
+                </div>
+                Informations personnelles
+              </div>
+              <div class="info-grid">
+                <div class="info-item">
+                  <span class="info-label">Téléphone</span>
+                  <span class="info-value">
+                    {{ patient.telephone || 'Non renseigné' }}
+                  </span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Adresse</span>
+                  <span class="info-value">
+                    {{ patient.adresse || 'Non renseigné' }}
+                  </span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Profession</span>
+                  <span class="info-value">
+                    {{ patient.anamnese?.profession || 'Non renseigné' }}
+                  </span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Activité physique</span>
+                  <span class="info-value">
+                    {{ patient.anamnese?.activite_physique === 'moderee'
+                      ? 'Modérée'
+                      : patient.anamnese?.activite_physique === 'intense'
+                      ? 'Intense'
+                      : 'Aucune' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Antécédents -->
+            @if (patient.anamnese) {
+              <div class="section-card">
+                <div class="section-card-title">
+                  <div class="title-icon">
+                    <mat-icon>medical_information</mat-icon>
+                  </div>
+                  Mes antécédents médicaux
+                </div>
+
+                <p class="info-label" style="margin-bottom:10px">
+                  Maladies chroniques
+                </p>
+                @if (getMaladiesActives().length > 0) {
+                  <div class="chips-row" style="margin-bottom:1rem">
+                    @for (m of getMaladiesActives(); track m) {
+                      <span class="badge badge-primary">{{ m }}</span>
+                    }
+                  </div>
+                } @else {
+                  <p class="aucun">
+                    Aucune maladie chronique déclarée
+                  </p>
+                }
+
+                <mat-divider style="margin:1rem 0"></mat-divider>
+
+                <p class="info-label" style="margin-bottom:10px">
+                  Allergies
+                </p>
+                @if (getAllergies().length > 0) {
+                  <div class="chips-row" style="margin-bottom:1rem">
+                    @for (al of getAllergies(); track al) {
+                      <span class="badge badge-danger">{{ al }}</span>
+                    }
+                  </div>
+                } @else {
+                  <p class="aucun">Aucune allergie déclarée</p>
+                }
+
+                @if (patient.anamnese.notes_complementaires) {
+                  <div class="notes-box">
+                    <strong>Notes du médecin</strong>
+                    <p>{{ patient.anamnese.notes_complementaires }}</p>
+                  </div>
+                }
+              </div>
+            }
+
+          </div>
+        </mat-tab>
+
+        <!-- ONGLET 2 — Mes consultations -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>event_note</mat-icon>&nbsp;
+            Mes consultations ({{ consultations.length }})
+          </ng-template>
+
+          <div class="tab-content">
+            <div class="section-card">
+              <div class="section-card-title">
+                <div class="title-icon">
+                  <mat-icon>event_note</mat-icon>
+                </div>
+                Historique de mes consultations
+              </div>
+
+              @if (consultations.length === 0) {
+                <div style="text-align:center;padding:2rem">
+                  <mat-icon style="font-size:48px;width:48px;
+                                   height:48px;color:var(--text-muted)">
+                    event_note
+                  </mat-icon>
+                  <p style="color:var(--text-secondary);margin-top:1rem">
+                    Aucune consultation enregistrée.
+                  </p>
+                </div>
+              } @else {
+                <!-- <mat-list>
+                  @for (c of consultations; track c.id) {
+                    <mat-list-item class="historique-item">
+                      <div matListItemIcon
+                           class="avatar avatar-sm"
+                           style="margin-right:12px;
+                                  background:var(--primary-soft)">
+                        <mat-icon style="font-size:16px;width:16px;
+                                         height:16px;
+                                         color:var(--primary)">
+                          event_note
+                        </mat-icon>
+                      </div>
+                      <div matListItemTitle
+                           style="font-size:14px;font-weight:500;
+                                  color:var(--text-primary)">
+                        {{ c.motif }}
+                      </div>
+                      <div matListItemLine
+                           style="font-size:13px;
+                                  color:var(--text-secondary)">
+                        {{ c.medecin_nom }}
+                        &nbsp;·&nbsp;
+                        {{ c.etablissement_nom }}
+                        &nbsp;·&nbsp;
+                        <span class="badge"
+                              [ngClass]="{
+                                'badge-success': c.statut === 'stable',
+                                'badge-danger':  c.statut === 'critique',
+                                'badge-warning': c.statut === 'soins_palliatifs'
+                              }"
+                              style="font-size:11px;padding:2px 8px">
+                          {{ getStatutLabel(c.statut) }}
+                        </span>
+                      </div>
+                      <div matListItemLine class="date-acces">
+                        {{ c.date_consultation | date:'dd/MM/yyyy HH:mm' }}
+                      </div>
+                    </mat-list-item>
+                    <mat-divider></mat-divider>
+                  }
+                </mat-list> -->
+                @for (c of consultations; track c.id) {
+  <mat-list-item class="historique-item">
+
+    <div matListItemIcon
+         class="avatar avatar-sm"
+         style="margin-right:12px;
+                background:var(--primary-soft)">
+      <mat-icon style="font-size:16px;width:16px;
+                       height:16px;color:var(--primary)">
+        event_note
+      </mat-icon>
+    </div>
+
+    <div matListItemTitle
+         style="font-size:14px;font-weight:500;
+                color:var(--text-primary)">
+      {{ c.motif }}
+    </div>
+
+    <div matListItemLine
+         style="font-size:13px;color:var(--text-secondary)">
+      {{ c.medecin_nom }} · {{ c.etablissement_nom }}
+      &nbsp;·&nbsp;
+      <span class="badge"
+            [ngClass]="{
+              'badge-success': c.statut === 'stable',
+              'badge-danger':  c.statut === 'critique',
+              'badge-warning': c.statut === 'soins_palliatifs'
+            }"
+            style="font-size:11px;padding:2px 8px">
+        {{ getStatutLabel(c.statut) }}
+      </span>
+    </div>
+
+    <!-- Prescriptions de cette consultation -->
+    @if (c.prescriptions?.length > 0) {
+      <div matListItemLine
+           style="margin-top:6px">
+        <div style="font-size:11px;font-weight:600;
+                    color:var(--text-muted);
+                    text-transform:uppercase;
+                    margin-bottom:4px">
+          Prescriptions
+        </div>
+        @for (p of c.prescriptions; track p.id) {
+          <div style="display:flex;align-items:center;
+                      gap:6px;font-size:12px;
+                      color:var(--text-secondary);
+                      margin-bottom:2px">
+            <mat-icon style="font-size:14px;width:14px;
+                             height:14px;color:var(--primary)">
+              medication
+            </mat-icon>
+            <strong style="color:var(--text-primary)">
+              {{ p.medicament }}
+            </strong>
+            — {{ p.posologie }}
+            <span class="badge badge-primary"
+                  style="font-size:10px;padding:1px 6px">
+              {{ p.duree_jours }}j
+            </span>
+          </div>
+        }
+      </div>
+    }
+
+    <div matListItemLine class="date-acces">
+      {{ c.date_consultation | date:'dd/MM/yyyy HH:mm' }}
+    </div>
+
+  </mat-list-item>
+  <mat-divider></mat-divider>
+}
+              }
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- ONGLET 3 — Historique des accès -->
+        <mat-tab>
+  <ng-template mat-tab-label>
+    <mat-icon>security</mat-icon>&nbsp;
+    Accès à mon dossier
+  </ng-template>
+
+  <div class="tab-content">
+    <div class="section-card">
+      <div class="section-card-title">
+        <div class="title-icon">
+          <mat-icon>security</mat-icon>
+        </div>
+        Qui a consulté mon dossier ?
+      </div>
+
+      <p style="font-size:13px;color:var(--text-secondary);
+                margin:0 0 1rem">
+        Chaque accès à votre dossier est enregistré
+        automatiquement.
+      </p>
+
+      @if (historique.length === 0) {
+        <div style="text-align:center;padding:2rem">
+          <mat-icon style="font-size:48px;width:48px;
+                           height:48px;color:var(--text-muted)">
+            history
+          </mat-icon>
+          <p style="color:var(--text-secondary);margin-top:1rem">
+            Aucun accès enregistré pour le moment.
+          </p>
+        </div>
+      } @else {
+        <mat-list>
+          @for (log of historique; track log.id) {
+            <mat-list-item class="historique-item">
+
+              <div matListItemIcon
+                   class="avatar avatar-sm"
+                   style="margin-right:12px;">
+                <mat-icon style="font-size:16px;width:16px;
+                                 height:16px;"
+                          [style.color]="log.succes
+                            ? 'var(--primary)'
+                            : 'var(--danger)'">
+                  {{ log.succes ? 'person_search' : 'block' }}
+                </mat-icon>
+              </div>
+
+              <div matListItemTitle
+                   style="font-size:14px;font-weight:500;
+                          color:var(--text-primary)">
+                {{ log.utilisateur_email || 'Utilisateur inconnu' }}
+              </div>
+
+              <div matListItemLine
+                   style="font-size:13px;
+                          color:var(--text-secondary)">
+                <span class="badge"
+                      [ngClass]="{
+                        'badge-primary': log.action === 'LECTURE',
+                        'badge-success': log.action === 'CONNEXION',
+                        'badge-accent':  log.action === 'CREATION'
+                                      || log.action === 'MODIFICATION',
+                        'badge-danger':  !log.succes
+                      }"
+                      style="font-size:11px;padding:2px 8px">
+                  {{ log.action }}
+                </span>
+                &nbsp;·&nbsp;
+                {{ log.ressource }}
+                @if (log.adresse_ip) {
+                  &nbsp;·&nbsp;
+                  <code style="font-size:11px">
+                    {{ log.adresse_ip }}
+                  </code>
+                }
+              </div>
+
+              <div matListItemLine class="date-acces">
+                {{ log.timestamp | date:'dd/MM/yyyy HH:mm:ss' }}
+              </div>
+
+            </mat-list-item>
+            <mat-divider></mat-divider>
+          }
+        </mat-list>
+      }
+
+    </div>
+  </div>
+</mat-tab>
+
+      </mat-tab-group>
+
+    }
+
+  </main>
+
+</div>

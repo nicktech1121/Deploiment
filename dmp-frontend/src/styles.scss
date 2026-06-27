@@ -1,0 +1,362 @@
+// Include theming for Angular Material with `mat.theme()`.
+// This Sass mixin will define CSS variables that are used for styling Angular Material
+// components according to the Material 3 design spec.
+// Learn more about theming and how to use it for your application's
+// custom components at https://material.angular.dev/guide/theming
+// @use '@angular/material' as mat;
+
+// html {
+//   height: 100%;
+//   @include mat.theme(
+//     (
+//       color: (
+//         primary: mat.$azure-palette,
+//         tertiary: mat.$blue-palette,
+//       ),
+//       typography: Roboto,
+//       density: 0,
+//     )
+//   );
+// }
+
+//body {
+  // Default the application to a light color theme. This can be changed to
+  // `dark` to enable the dark color theme, or to `light dark` to defer to the
+  // user's system settings.
+ // color-scheme: light;
+
+  // Set a default background, font and text colors for the application using
+  // Angular Material's system-level CSS variables. Learn more about these
+  // variables at https://material.angular.dev/guide/system-variables
+  // background-color: var(--mat-sys-surface);
+  // color: var(--mat-sys-on-surface);
+  // font: var(--mat-sys-body-medium);
+
+  // Reset the user agent margin.
+//   margin: 0;
+//   height: 100%;
+// }
+/* You can add global styles to this file, and also import other style files */
+// @use '@angular/material' as mat;
+
+// html, body {
+//   height: 100%;
+//   margin: 0;
+//   font-family: Roboto, "Helvetica Neue", sans-serif;
+//   background: #f0f4f8;
+// }
+
+// * {
+//   box-sizing: border-box;
+// }
+
+// // Correction Material — champs pleine largeur
+// mat-form-field.full-width {
+//   width: 100%;
+//   margin-bottom: 8px;
+// }
+@use '@angular/material' as mat;
+
+// ─── Variables globales ────────────────────────────────────────
+:root {
+  // Couleurs principales
+  --primary:        #1565C0;
+  --primary-light:  #1976D2;
+  --primary-dark:   #0D47A1;
+  --primary-soft:   #E3F2FD;
+  --accent:         #00ACC1;
+  --accent-soft:    #E0F7FA;
+
+  // Couleurs sémantiques
+  --success:        #2E7D32;
+  --success-soft:   #E8F5E9;
+  --warning:        #E65100;
+  --warning-soft:   #FFF3E0;
+  --danger:         #C62828;
+  --danger-soft:    #FFEBEE;
+
+  // Neutres
+  --bg:             #F4F7FB;
+  --surface:        #FFFFFF;
+  --border:         #E8EDF5;
+  --text-primary:   #1A2035;
+  --text-secondary: #64748B;
+  --text-muted:     #94A3B8;
+
+  // Ombres
+  --shadow-sm:  0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:  0 4px 16px rgba(21,101,192,0.08), 0 1px 4px rgba(0,0,0,0.04);
+  --shadow-lg:  0 8px 32px rgba(21,101,192,0.12), 0 2px 8px rgba(0,0,0,0.06);
+
+  // Rayons
+  --radius-sm:  8px;
+  --radius-md:  12px;
+  --radius-lg:  16px;
+  --radius-xl:  24px;
+  --radius-full: 100px;
+}
+
+// ─── Reset et base ─────────────────────────────────────────────
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Inter', 'Roboto', 'Helvetica Neue', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+// ─── Surcharge Angular Material globale ───────────────────────
+
+// Champs de formulaire arrondis
+.mat-mdc-form-field {
+  width: 100%;
+
+  .mat-mdc-text-field-wrapper {
+    border-radius: var(--radius-md) !important;
+    background: var(--surface) !important;
+  }
+
+  .mdc-notched-outline__leading {
+    border-radius: var(--radius-md) 0 0 var(--radius-md) !important;
+    border-right: none !important;
+  }
+
+  .mdc-notched-outline__trailing {
+    border-radius: 0 var(--radius-md) var(--radius-md) 0 !important;
+    border-left: none !important;
+  }
+
+  // Couleur de bordure au repos
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: var(--border) !important;
+  }
+
+  // Couleur de bordure au focus
+  &.mat-focused {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--primary) !important;
+      border-width: 2px !important;
+    }
+  }
+}
+
+// Boutons arrondis
+.mat-mdc-raised-button,
+.mat-mdc-button,
+.mat-mdc-outlined-button {
+  border-radius: var(--radius-full) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+  padding: 0 24px !important;
+}
+
+.mat-mdc-raised-button.mat-primary {
+  background: linear-gradient(
+    135deg,
+    var(--primary-light),
+    var(--primary-dark)
+  ) !important;
+  box-shadow: 0 4px 12px rgba(21,101,192,0.3) !important;
+
+  &:hover {
+    box-shadow: 0 6px 20px rgba(21,101,192,0.4) !important;
+    transform: translateY(-1px);
+  }
+
+  transition: all 0.2s ease !important;
+}
+
+// Cards
+.mat-mdc-card {
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-md) !important;
+  border: 1px solid var(--border) !important;
+}
+
+// Chips arrondis
+.mat-mdc-chip {
+  border-radius: var(--radius-full) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+
+// Tabs
+.mat-mdc-tab-header {
+  border-bottom: 1px solid var(--border) !important;
+}
+
+// Tables
+.mat-mdc-table {
+  background: transparent !important;
+}
+
+.mat-mdc-header-row {
+  background: var(--primary-soft) !important;
+}
+
+.mat-mdc-header-cell {
+  color: var(--primary) !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+
+.mat-mdc-row {
+  transition: background 0.15s ease !important;
+
+  &:hover {
+    background: var(--primary-soft) !important;
+    cursor: pointer;
+  }
+}
+
+// Stepper
+.mat-step-header .mat-step-icon-selected {
+  background: var(--primary) !important;
+}
+
+// Snackbar
+.snack-success {
+  background: var(--success) !important;
+  color: white !important;
+  border-radius: var(--radius-md) !important;
+}
+
+// ─── Classes utilitaires ───────────────────────────────────────
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 500;
+
+  &-primary { background: var(--primary-soft); color: var(--primary); }
+  &-success { background: var(--success-soft); color: var(--success); }
+  &-warning { background: var(--warning-soft); color: var(--warning); }
+  &-danger  { background: var(--danger-soft);  color: var(--danger);  }
+  &-accent  { background: var(--accent-soft);  color: var(--accent);  }
+}
+
+.avatar {
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+  color: white;
+
+  &-sm { width: 32px; height: 32px; font-size: 12px; }
+  &-md { width: 40px; height: 40px; font-size: 14px; }
+  &-lg { width: 56px; height: 56px; font-size: 20px; }
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 4px;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+code {
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+}
+// ─── Correction dropdown Material ─────────────────────────────
+
+// Panneau du select
+.mat-mdc-select-panel {
+  background: var(--surface) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-lg) !important;
+  border: 1px solid var(--border) !important;
+  padding: 6px !important;
+}
+
+// Options individuelles
+.mat-mdc-option {
+  border-radius: var(--radius-sm) !important;
+  margin: 2px 0 !important;
+  min-height: 44px !important;
+  font-size: 14px !important;
+  color: var(--text-primary) !important;
+
+  &:hover {
+    background: var(--primary-soft) !important;
+    color: var(--primary) !important;
+  }
+
+  &.mdc-list-item--selected {
+    background: var(--primary-soft) !important;
+    color: var(--primary) !important;
+    font-weight: 600 !important;
+  }
+}
+
+// Texte sélectionné dans le champ
+.mat-mdc-select-value-text {
+  color: var(--text-primary) !important;
+  font-size: 14px !important;
+}
+
+// Placeholder
+.mat-mdc-select-placeholder {
+  color: var(--text-muted) !important;
+}
+
+// Flèche du dropdown
+.mat-mdc-select-arrow {
+  color: var(--text-secondary) !important;
+}
+
+// Overlay backdrop
+.cdk-overlay-container {
+  z-index: 1000 !important;
+}
+
+.cdk-overlay-pane {
+  margin-top: 4px !important;
+}

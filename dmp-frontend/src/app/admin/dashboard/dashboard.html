@@ -1,0 +1,285 @@
+<div class="admin-container">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon">
+        <mat-icon>medical_services</mat-icon>
+      </div>
+      <span class="brand-name">DMP-Hospi</span>
+      <span class="badge-admin">Administration</span>
+    </div>
+    <div class="topbar-right">
+      <button mat-icon-button
+              (click)="seDeconnecter()"
+              matTooltip="Se déconnecter">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+
+    <!-- Titre -->
+    <div class="page-header">
+      <h2>Tableau de bord administrateur</h2>
+      <p>Surveillance et gestion du système DMP-Hospi</p>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <mat-icon>manage_accounts</mat-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.totalUtilisateurs }}</span>
+          <span class="stat-label">Utilisateurs</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <mat-icon>folder_shared</mat-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.totalPatients }}</span>
+          <span class="stat-label">Dossiers patients</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <mat-icon>login</mat-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">
+            {{ stats.connexionsAujourdhui }}
+          </span>
+          <span class="stat-label">Connexions aujourd'hui</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon red">
+          <mat-icon>gpp_bad</mat-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ stats.alertesSecurite }}</span>
+          <span class="stat-label">Alertes sécurité</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Onglets -->
+    <mat-tab-group>
+
+      <!-- ONGLET 1 — Journal d'audit -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>security</mat-icon>&nbsp;Journal d'audit
+        </ng-template>
+
+        <div class="tab-content">
+          <div class="table-card">
+            <div class="table-header">
+              <div class="table-title">Historique des accès et actions</div>
+              <div class="table-subtitle">
+                Chaque action est enregistrée automatiquement
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table mat-table [dataSource]="logs" class="full-width">
+
+                <ng-container matColumnDef="timestamp">
+                  <th mat-header-cell *matHeaderCellDef>Horodatage</th>
+                  <td mat-cell *matCellDef="let l">
+                    <code>{{ l.timestamp }}</code>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="utilisateur">
+                  <th mat-header-cell *matHeaderCellDef>Utilisateur</th>
+                  <td mat-cell *matCellDef="let l">
+                    {{ l.utilisateur }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="role">
+                  <th mat-header-cell *matHeaderCellDef>Rôle</th>
+                  <td mat-cell *matCellDef="let l">
+                    <span class="role-badge">
+                      {{ getRoleLabel(l.role) }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="action">
+                  <th mat-header-cell *matHeaderCellDef>Action</th>
+                  <td mat-cell *matCellDef="let l">
+                    <span class="badge"
+                          [ngClass]="{
+                            'badge-success': l.action === 'CONNEXION' && l.succes,
+                            'badge-primary': l.action === 'LECTURE',
+                            'badge-accent':  l.action === 'CREATION' || l.action === 'MODIFICATION',
+                            'badge-warning': l.action === 'PARTAGE',
+                            'badge-danger':  l.action === 'SUPPRESSION' || !l.succes
+                          }">
+                      {{ l.action }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="ressource">
+                  <th mat-header-cell *matHeaderCellDef>Ressource</th>
+                  <td mat-cell *matCellDef="let l">{{ l.ressource }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="adresse_ip">
+                  <th mat-header-cell *matHeaderCellDef>Adresse IP</th>
+                  <td mat-cell *matCellDef="let l">
+                    <code>{{ l.adresse_ip }}</code>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="succes">
+                  <th mat-header-cell *matHeaderCellDef>Statut</th>
+                  <td mat-cell *matCellDef="let l">
+                    <span class="badge"
+                          [ngClass]="l.succes
+                            ? 'badge-success'
+                            : 'badge-danger'">
+                      <mat-icon style="font-size:12px;
+                                       width:12px;height:12px">
+                        {{ l.succes ? 'check_circle' : 'cancel' }}
+                      </mat-icon>
+                      {{ l.succes ? 'Succès' : 'Échec' }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="colonnesLogs"></tr>
+                <tr mat-row
+                    *matRowDef="let row; columns: colonnesLogs;"
+                    [class.echec]="!row.succes">
+                </tr>
+
+              </table>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- ONGLET 2 — Gestion utilisateurs -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>manage_accounts</mat-icon>&nbsp;Utilisateurs
+        </ng-template>
+
+        <div class="tab-content">
+          <div class="table-card">
+            <div class="table-header">
+              <div class="table-title">Gestion des utilisateurs</div>
+              <div class="table-subtitle">
+                Activez ou désactivez les accès au système
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table mat-table [dataSource]="utilisateurs"
+                     class="full-width">
+
+                <ng-container matColumnDef="nom">
+                  <th mat-header-cell *matHeaderCellDef>Nom</th>
+                  <td mat-cell *matCellDef="let u">
+                    <div class="user-cell">
+                      <div class="avatar avatar-sm">
+                        {{ u.prenom.charAt(0) }}{{ u.nom.charAt(0) }}
+                      </div>
+                      <div>
+                        <div style="font-size:14px;font-weight:500;
+                                    color:var(--text-primary)">
+                          {{ u.prenom }} {{ u.nom }}
+                        </div>
+                        <div style="font-size:12px;
+                                    color:var(--text-secondary)">
+                          {{ u.email }}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="email">
+                  <th mat-header-cell *matHeaderCellDef>Email</th>
+                  <td mat-cell *matCellDef="let u">{{ u.email }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="role">
+                  <th mat-header-cell *matHeaderCellDef>Rôle</th>
+                  <td mat-cell *matCellDef="let u">
+                    <span class="role-badge">
+                      {{ getRoleLabel(u.role) }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="etablissement">
+                  <th mat-header-cell *matHeaderCellDef>
+                    Etablissement
+                  </th>
+                  <td mat-cell *matCellDef="let u">
+                    {{ u.etablissement }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="statut">
+                  <th mat-header-cell *matHeaderCellDef>Statut</th>
+                  <td mat-cell *matCellDef="let u">
+                    <span class="badge"
+                          [ngClass]="u.est_actif
+                            ? 'badge-success'
+                            : 'badge-danger'">
+                      {{ u.est_actif ? 'Actif' : 'Inactif' }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef></th>
+                  <td mat-cell *matCellDef="let u">
+                    <button mat-icon-button
+                            [matTooltip]="u.est_actif
+                              ? 'Désactiver'
+                              : 'Activer'"
+                            [style.color]="u.est_actif
+                              ? 'var(--danger)'
+                              : 'var(--success)'"
+                            (click)="toggleStatutUtilisateur(u)">
+                      <mat-icon>
+                        {{ u.est_actif ? 'person_off' : 'person' }}
+                      </mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row
+                    *matHeaderRowDef="colonnesUtilisateurs">
+                </tr>
+                <tr mat-row
+                    *matRowDef="let row;
+                      columns: colonnesUtilisateurs;">
+                </tr>
+
+              </table>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+
+  </main>
+
+</div>

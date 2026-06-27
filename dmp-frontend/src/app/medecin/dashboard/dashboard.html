@@ -1,0 +1,246 @@
+<div class="dashboard-container">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon">
+        <mat-icon>medical_services</mat-icon>
+      </div>
+      <span class="brand-name">DMP-Hospi</span>
+    </div>
+
+    <nav class="topbar-nav">
+      <button mat-button (click)="allerVersListePatients()">
+        <mat-icon>people</mat-icon> Patients
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="btn-nouveau mat-mdc-raised-button"
+              (click)="allerVersNouveauPatient()">
+        <mat-icon>person_add</mat-icon>
+        Nouveau patient
+      </button>
+
+      <button mat-icon-button [matMenuTriggerFor]="menuProfil">
+        <div class="avatar avatar-md">
+          {{ medecin ? getInitiales(medecin.nom, medecin.prenom) : 'Dr' }}
+        </div>
+      </button>
+
+      <mat-menu #menuProfil="matMenu" xPosition="before">
+        <div class="menu-profil-header">
+          <strong>
+            Dr {{ medecin?.prenom }} {{ medecin?.nom }}
+          </strong>
+          <small>{{ medecin?.email }}</small>
+        </div>
+        <button mat-menu-item (click)="seDeconnecter()">
+          <mat-icon>logout</mat-icon>
+          <span>Se déconnecter</span>
+        </button>
+      </mat-menu>
+    </div>
+  </header>
+
+  <main class="dashboard-main">
+
+    <!-- Bienvenue -->
+    <div class="welcome-section">
+      <h2>
+        Bonjour, Dr {{ medecin?.prenom }} {{ medecin?.nom }} 👋
+      </h2>
+      <p>Voici le résumé de votre activité aujourd'hui</p>
+    </div>
+
+    <!-- Statistiques -->
+<div class="stats-grid">
+
+  <div class="stat-card">
+    <div class="stat-icon blue">
+      <mat-icon>people</mat-icon>
+    </div>
+    <div class="stat-info">
+      <span class="stat-value">{{ stats.totalPatients }}</span>
+      <span class="stat-label">Patients total</span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon green">
+      <mat-icon>event_available</mat-icon>
+    </div>
+    <div class="stat-info">
+      <span class="stat-value">
+        {{ stats.consultationsAujourdhui }}
+      </span>
+      <span class="stat-label">Consultations aujourd'hui</span>
+    </div>
+  </div>
+
+  <div class="stat-card stat-card-clickable"
+       (click)="allerVers('/medecin/partages/recus')"
+       matTooltip="Voir les demandes reçues">
+    <div class="stat-icon orange">
+      <mat-icon>mark_email_unread</mat-icon>
+    </div>
+    <div class="stat-info">
+      <span class="stat-value">{{ stats.demandesEnAttente }}</span>
+      <span class="stat-label">Demandes en attente</span>
+    </div>
+    @if (stats.demandesEnAttente > 0) {
+      <mat-icon class="stat-arrow">arrow_forward_ios</mat-icon>
+    }
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon red">
+      <mat-icon>notification_important</mat-icon>
+    </div>
+    <div class="stat-info">
+      <span class="stat-value">{{ stats.alertes }}</span>
+      <span class="stat-label">Alertes</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Actions rapides -->
+<div class="actions-rapides">
+
+  <div class="action-card"
+       (click)="allerVers('/medecin/partages')">
+    <div class="action-icon">
+      <mat-icon>share</mat-icon>
+    </div>
+    <div class="action-info">
+      <span class="action-titre">Mes demandes de partage</span>
+      <span class="action-desc">
+        Demander l'accès au dossier d'un patient
+        d'un autre établissement
+      </span>
+    </div>
+    <mat-icon class="action-arrow">arrow_forward_ios</mat-icon>
+  </div>
+
+  <div class="action-card"
+       (click)="allerVers('/medecin/partages/recus')"
+       [class.action-card-alerte]="stats.demandesEnAttente > 0">
+    <div class="action-icon"
+         [class.action-icon-alerte]="stats.demandesEnAttente > 0">
+      <mat-icon>mark_email_unread</mat-icon>
+    </div>
+    <div class="action-info">
+      <span class="action-titre">
+        Demandes reçues
+        @if (stats.demandesEnAttente > 0) {
+          <span class="badge-alerte">
+            {{ stats.demandesEnAttente }} en attente
+          </span>
+        }
+      </span>
+      <span class="action-desc">
+        Approuver ou refuser les demandes d'accès
+        aux dossiers de vos patients
+      </span>
+    </div>
+    <mat-icon class="action-arrow">arrow_forward_ios</mat-icon>
+  </div>
+
+</div>
+
+    <!-- Tableau patients récents -->
+    <div class="table-card">
+      <div class="table-header">
+        <div>
+          <div class="table-title">Patients récents</div>
+          <div class="table-subtitle">
+            Dernières consultations et dossiers consultés
+          </div>
+        </div>
+        <button mat-button color="primary"
+                (click)="allerVersListePatients()">
+          Voir tous <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+
+      <table mat-table [dataSource]="patientsRecents"
+             class="full-width">
+
+        <ng-container matColumnDef="patient">
+          <th mat-header-cell *matHeaderCellDef>Patient</th>
+          <td mat-cell *matCellDef="let p">
+            <div class="patient-cell">
+              <div class="avatar avatar-md">
+                {{ getInitiales(p.nom, p.prenom) }}
+              </div>
+              <span class="patient-name">
+                {{ p.prenom }} {{ p.nom }}
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="numero">
+          <th mat-header-cell *matHeaderCellDef>N° dossier</th>
+          <td mat-cell *matCellDef="let p">
+            <code>{{ p.numero }}</code>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let p">{{ p.date }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="motif">
+          <th mat-header-cell *matHeaderCellDef>Motif</th>
+          <td mat-cell *matCellDef="let p">{{ p.motif }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef>Statut</th>
+          <td mat-cell *matCellDef="let p">
+            <span class="badge"
+                  [ngClass]="{
+                    'badge-danger':  p.statut === 'urgent',
+                    'badge-accent':  p.statut === 'suivi',
+                    'badge-success': p.statut === 'stable'
+                  }">
+              <mat-icon style="font-size:12px;width:12px;height:12px">
+                {{ p.statut === 'urgent'
+                  ? 'priority_high'
+                  : p.statut === 'suivi'
+                  ? 'sync'
+                  : 'check_circle' }}
+              </mat-icon>
+              {{ getLabelStatut(p.statut) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let p">
+            <button mat-icon-button
+                    (click)="allerVersDossier(p.id)"
+                    matTooltip="Voir le dossier"
+                    style="color: var(--primary)">
+              <mat-icon>arrow_forward_ios</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="colonnesTableau"></tr>
+        <tr mat-row
+            *matRowDef="let row; columns: colonnesTableau;"
+            class="table-row"
+            (click)="allerVersDossier(row.id)">
+        </tr>
+
+      </table>
+    </div>
+
+  </main>
+
+</div>

@@ -1,0 +1,727 @@
+// .dossier-container {
+//   min-height: 100vh;
+//   background: #f0f4f8;
+// }
+
+// // ─── Topbar ────────────────────────────────────────────────────
+// .topbar {
+//   background: white;
+//   border-bottom: 0.5px solid #e0e0e0;
+//   padding: 0 1.5rem;
+//   height: 60px;
+//   display: flex;
+//   align-items: center;
+//   gap: 12px;
+//   position: sticky;
+//   top: 0;
+//   z-index: 100;
+
+//   .topbar-title {
+//     flex: 1;
+//     h2 {
+//       font-size: 18px;
+//       font-weight: 500;
+//       margin: 0;
+//     }
+//     code {
+//       font-size: 12px;
+//       color: #1976d2;
+//       background: #e3f2fd;
+//       padding: 2px 8px;
+//       border-radius: 4px;
+//     }
+//   }
+// }
+
+// // ─── Contenu ───────────────────────────────────────────────────
+// .dossier-main {
+//   max-width: 1000px;
+//   margin: 0 auto;
+//   padding: 1.5rem;
+//   display: flex;
+//   flex-direction: column;
+//   gap: 1rem;
+// }
+
+// // ─── Bandeau patient ───────────────────────────────────────────
+// .patient-banner {
+//   background: white;
+// }
+
+// .banner-content {
+//   display: flex;
+//   gap: 2rem;
+//   flex-wrap: wrap;
+// }
+
+// .patient-identite {
+//   display: flex;
+//   align-items: center;
+//   gap: 16px;
+//   min-width: 280px;
+
+//   h3 {
+//     font-size: 18px;
+//     font-weight: 500;
+//     margin: 0 0 4px;
+//     color: #1a1a2e;
+//   }
+
+//   p {
+//     font-size: 13px;
+//     color: #666;
+//     margin: 2px 0;
+//   }
+// }
+
+// .avatar-large {
+//   width: 56px;
+//   height: 56px;
+//   border-radius: 50%;
+//   background: #1976d2;
+//   color: white;
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+//   font-size: 20px;
+//   font-weight: 500;
+//   flex-shrink: 0;
+// }
+
+// // ─── Alertes ───────────────────────────────────────────────────
+// .alertes {
+//   flex: 1;
+//   display: flex;
+//   flex-direction: column;
+//   gap: 12px;
+//   justify-content: center;
+// }
+
+// .alerte-groupe {
+//   display: flex;
+//   align-items: center;
+//   gap: 12px;
+//   flex-wrap: wrap;
+// }
+
+// .alerte-label {
+//   display: flex;
+//   align-items: center;
+//   gap: 4px;
+//   font-size: 12px;
+//   font-weight: 500;
+//   color: #666;
+//   white-space: nowrap;
+
+//   mat-icon {
+//     font-size: 16px;
+//     width: 16px;
+//     height: 16px;
+//   }
+// }
+
+// .chips-row {
+//   display: flex;
+//   flex-wrap: wrap;
+//   gap: 6px;
+// }
+
+// // ─── Onglets ───────────────────────────────────────────────────
+// .tab-content {
+//   padding: 1rem 0;
+//   display: flex;
+//   flex-direction: column;
+//   gap: 1rem;
+// }
+
+// // ─── Sections anamnèse ─────────────────────────────────────────
+// .section-card {
+//   mat-card-title {
+//     display: flex;
+//     align-items: center;
+//     gap: 8px;
+//     font-size: 16px;
+//   }
+// }
+
+// .check-display-grid {
+//   display: grid;
+//   grid-template-columns: 1fr 1fr;
+//   gap: 10px 24px;
+
+//   @media (max-width: 600px) {
+//     grid-template-columns: 1fr;
+//   }
+// }
+
+// .check-item {
+//   display: flex;
+//   align-items: center;
+//   gap: 8px;
+//   font-size: 14px;
+//   color: #999;
+
+//   mat-icon {
+//     font-size: 18px;
+//     width: 18px;
+//     height: 18px;
+//     color: #ccc;
+//   }
+
+//   &.actif {
+//     color: #1a1a2e;
+//     font-weight: 500;
+
+//     mat-icon { color: #1976d2; }
+//   }
+// }
+
+// .autre-info {
+//   margin-top: 12px;
+//   font-size: 14px;
+//   color: #333;
+//   padding: 8px 12px;
+//   background: #f5f5f5;
+//   border-radius: 8px;
+// }
+
+// // ─── Mode de vie ───────────────────────────────────────────────
+// .info-grid {
+//   display: grid;
+//   grid-template-columns: 1fr 1fr;
+//   gap: 16px;
+//   margin-bottom: 1rem;
+// }
+
+// .info-item {
+//   display: flex;
+//   flex-direction: column;
+//   gap: 6px;
+// }
+
+// .info-label {
+//   font-size: 12px;
+//   color: #666;
+//   font-weight: 500;
+// }
+
+// .info-value {
+//   font-size: 14px;
+//   color: #1a1a2e;
+// }
+
+// .notes-box {
+//   background: #f0f4f8;
+//   border-radius: 8px;
+//   padding: 12px 16px;
+//   border-left: 3px solid #1976d2;
+
+//   strong {
+//     font-size: 13px;
+//     color: #1976d2;
+//     display: block;
+//     margin-bottom: 6px;
+//   }
+
+//   p {
+//     font-size: 14px;
+//     color: #333;
+//     margin: 0;
+//     line-height: 1.6;
+//   }
+// }
+
+// // ─── Tableau ───────────────────────────────────────────────────
+// .full-width { width: 100%; }
+
+
+.dossier-container {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+// ─── Topbar ────────────────────────────────────────────────────
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+
+  .topbar-title {
+    flex: 1;
+
+    h2 {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0 0 2px;
+      color: var(--text-primary);
+    }
+  }
+}
+
+.btn-consultation {
+  height: 40px !important;
+  padding: 0 20px !important;
+  border-radius: var(--radius-full) !important;
+  font-weight: 500 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+}
+
+// ─── Contenu ───────────────────────────────────────────────────
+.dossier-main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+// ─── Bandeau patient ───────────────────────────────────────────
+.patient-banner {
+  background: linear-gradient(
+    135deg, var(--primary-dark) 0%, var(--primary-light) 60%,
+    var(--accent) 100%
+  );
+  border-radius: var(--radius-xl);
+  padding: 1.75rem 2rem;
+  color: white;
+  box-shadow: var(--shadow-lg);
+}
+
+.banner-content {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.patient-identite {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 260px;
+
+  .avatar-banner {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    color: white;
+  }
+
+  p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.8);
+    margin: 2px 0;
+  }
+}
+
+// ─── Alertes dans le bandeau ───────────────────────────────────
+.alertes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+}
+
+.alerte-groupe {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.alerte-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.7);
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-alerte {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+
+  &.danger {
+    background: rgba(198,40,40,0.25);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  &.info {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+}
+
+// ─── Onglets et sections ───────────────────────────────────────
+.tab-content {
+  padding: 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.section-card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 1.5rem;
+}
+
+.section-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+
+  .title-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background: var(--primary-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    mat-icon {
+      color: var(--primary);
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+// ─── Grille maladies ───────────────────────────────────────────
+.check-display-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.check-display-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: var(--border);
+  }
+
+  &.actif {
+    border-color: var(--primary-soft);
+    background: var(--primary-soft);
+    color: var(--primary);
+
+    mat-icon { color: var(--primary); }
+  }
+}
+
+// ─── Info grid ─────────────────────────────────────────────────
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.info-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.info-value {
+  font-size: 14px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.notes-box {
+  background: var(--primary-soft);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  border-left: 3px solid var(--primary);
+  margin-top: 1rem;
+
+  strong {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  p {
+    font-size: 14px;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.6;
+  }
+}
+
+// ─── Tableau ───────────────────────────────────────────────────
+.full-width { width: 100%; }
+.detail-consultation {
+  border-left: 3px solid var(--primary);
+  background: var(--primary-soft);
+  animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ─── Prescriptions ─────────────────────────────────────────────
+.prescription-item {
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+
+.prescription-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+
+  strong {
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+}
+
+.prescription-detail {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+
+  .info-label {
+    font-weight: 600;
+    color: var(--text-muted);
+    min-width: 80px;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+}
+
+.formulaire-prescription {
+  background: var(--primary-soft);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(21,101,192,0.2);
+  padding: 1.25rem;
+  margin-top: 1rem;
+  animation: slideDown 0.2s ease;
+}
+// ─── Upload documents ──────────────────────────────────────────
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: var(--bg);
+
+  mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0 0 4px;
+    font-weight: 500;
+  }
+
+  small {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  &:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  &.fichier-selectionne {
+    border-color: var(--success);
+    background: var(--success-soft);
+  }
+}
+
+// ─── Liste documents ───────────────────────────────────────────
+.documents-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.document-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+}
+
+.document-icone {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--primary-soft);
+
+  mat-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+    color: var(--primary);
+  }
+
+  &.icone-pdf {
+    background: #fce4ec;
+    mat-icon { color: #c62828; }
+  }
+
+  &.icone-image {
+    background: #e8f5e9;
+    mat-icon { color: #2e7d32; }
+  }
+}
+
+.document-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.document-titre {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.document-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.document-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.document-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}

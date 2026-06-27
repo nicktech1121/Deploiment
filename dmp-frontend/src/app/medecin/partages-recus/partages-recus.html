@@ -1,0 +1,147 @@
+<!-- <p>partages-recus works!</p> -->
+
+<app-navbar
+  titre="Demandes reçues"
+  [afficherBoutonRetour]="true"
+  urlRetour="/medecin">
+</app-navbar>
+
+<div class="partages-main">
+
+  <div class="card-section">
+    <div class="section-title">
+      <div class="section-icon">
+        <mat-icon>mark_email_unread</mat-icon>
+      </div>
+      <div>
+        <h3>Demandes d'accès reçues</h3>
+        <p>
+          Des médecins d'autres établissements demandent
+          l'accès aux dossiers de vos patients.
+        </p>
+      </div>
+    </div>
+
+    @if (chargement) {
+      <div style="text-align:center;padding:2rem">
+        <mat-spinner diameter="32" style="margin:0 auto"></mat-spinner>
+      </div>
+    } @else if (demandes.length === 0) {
+      <div style="text-align:center;padding:3rem">
+        <mat-icon style="font-size:56px;width:56px;height:56px;
+                         color:var(--text-muted)">
+          mark_email_read
+        </mat-icon>
+        <h3 style="color:var(--text-primary);margin:1rem 0 8px">
+          Aucune demande reçue
+        </h3>
+        <p style="color:var(--text-secondary)">
+          Vous n'avez aucune demande d'accès en attente.
+        </p>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="demandes" class="full-width">
+
+        <ng-container matColumnDef="patient">
+          <th mat-header-cell *matHeaderCellDef>Patient</th>
+          <td mat-cell *matCellDef="let d">
+            @if (d.dossier_patient) {
+              <code>{{ d.dossier_patient.numero_patient }}</code>
+            } @else {
+              <span style="color:var(--text-muted)">-</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="demandeur">
+          <th mat-header-cell *matHeaderCellDef>Demandeur</th>
+          <td mat-cell *matCellDef="let d">
+            <div>
+              <div style="font-size:14px;font-weight:500;
+                          color:var(--text-primary)">
+                {{ d.demandeur_nom }}
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary)">
+                {{ d.etablissement_nom }}
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="motif">
+          <th mat-header-cell *matHeaderCellDef>Motif</th>
+          <td mat-cell *matCellDef="let d"
+              style="font-size:13px;color:var(--text-secondary);
+                     max-width:200px">
+            {{ d.motif_demande || '-' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="date_demande">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let d"
+              style="font-size:13px;color:var(--text-secondary)">
+            {{ d.date_demande | date:'dd/MM/yyyy HH:mm' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef>Statut</th>
+          <td mat-cell *matCellDef="let d">
+            <span class="badge" [ngClass]="getStatutClass(d.statut)">
+              {{ getStatutLabel(d.statut) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let d">
+            @if (d.statut === 'EN_ATTENTE') {
+              <div style="display:flex;gap:6px">
+                <button mat-raised-button
+                        style="background:var(--success);
+                               color:white;
+                               border-radius:var(--radius-full);
+                               height:34px;font-size:12px;
+                               padding:0 12px"
+                        matTooltip="Approuver l'accès pour 7 jours"
+                        (click)="repondre(d.id, 'APPROUVE')">
+                  <mat-icon style="font-size:16px;width:16px;
+                                   height:16px;margin-right:4px">
+                    check
+                  </mat-icon>
+                  Approuver
+                </button>
+                <button mat-stroked-button
+                        style="color:var(--danger);
+                               border-color:var(--danger);
+                               border-radius:var(--radius-full);
+                               height:34px;font-size:12px;
+                               padding:0 12px"
+                        matTooltip="Refuser l'accès"
+                        (click)="repondre(d.id, 'REFUSE')">
+                  <mat-icon style="font-size:16px;width:16px;
+                                   height:16px;margin-right:4px">
+                    close
+                  </mat-icon>
+                  Refuser
+                </button>
+              </div>
+            } @else {
+              <span style="font-size:12px;color:var(--text-muted)">
+                Traité le
+                {{ d.date_reponse | date:'dd/MM/yyyy' }}
+              </span>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="colonnes"></tr>
+        <tr mat-row *matRowDef="let row; columns: colonnes;"></tr>
+
+      </table>
+    }
+  </div>
+
+</div>
